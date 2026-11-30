@@ -18,13 +18,13 @@ export class ErrorValidacion extends Error {
 function exigirTexto(campo, valor, longitudMinima = 2) {
   // TODO 1A: si no es string o tiene pocos caracteres tras trim(), lanzar ErrorValidacion(campo, mensaje).
   if (typeof valor !== "string" || valor.trim().length < longitudMinima) {
-    throw new ErrorValidacion(campo, campo + " debe tener al menos " + longitudMinima + " caracteres");
+    throw new ErrorValidacion(campo, "El campo " + campo + " debe tener al menos " + longitudMinima + " caracteres");
   }
 }
 function exigirNumeroNoNegativo(campo, valor) {
   // TODO 1B: typeof number, Number.isFinite(valor) y valor >= 0.
   if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) {
-    throw new ErrorValidacion(campo, campo + " debe ser un número mayor o igual que 0");
+    throw new ErrorValidacion(campo, "El campo " + campo + " debe ser un número mayor o igual que 0");
   }
 }
 
@@ -32,13 +32,13 @@ function exigirNumeroNoNegativo(campo, valor) {
 function exigirEnteroPositivo(campo, valor) {
   // TODO 1C: Number.isInteger(valor) y valor > 0.
   if (!Number.isInteger(valor) || valor <= 0) {
-    throw new ErrorValidacion(campo, campo + " debe ser un número entero mayor que 0");
+    throw new ErrorValidacion(campo, "El campo " + campo + " debe ser un número entero mayor que 0");
   }
 }
 function exigirEnteroNoNegativo(campo, valor) {
   // TODO 1D: Number.isInteger(valor) y valor >= 0.
   if (!Number.isInteger(valor) || valor < 0) {
-    throw new ErrorValidacion(campo, campo + " debe ser un número entero mayor o igual que 0");
+    throw new ErrorValidacion(campo, "El campo " + campo + " debe ser un número entero mayor o igual que 0");
   }
 }
 
@@ -234,15 +234,49 @@ export class Carrito {
 // PASO 5 · Datos API
 export function crearProducto(registroApi) {
   // TODO 5A: validar que sea objeto no null.
+  if (typeof registroApi !== "object" || registroApi === null) {
+    throw new ErrorValidacion("registro", "El registro no es un objeto");
+  }
   // TODO 5B: mapear name->nombre, price->precio, discount->descuento.
+  const datos = {
+    sku: registroApi.sku,
+    nombre: registroApi.name,
+    precio: registroApi.price,
+    stock: registroApi.stock,
+    descuento: registroApi.discount
+  };
   // TODO 5C: devolver Producto o ProductoRebajado según exista discount.
+  if (registroApi.discount !== undefined) {
+    return new ProductoRebajado(datos);
+  }
+  return new Producto(datos);
 }
 export function construirCatalogo(registrosApi) {
   const validos = [];
   const rechazados = [];
   const skusVistos = new Set();
   // TODO 5D: recorrer con forEach((registro, indice) => {...}).
-  // TODO 5E: try/catch DENTRO; crearProducto, detectar duplicados, guardar válido.
-  // TODO 5F: si ErrorValidacion, push {indice, sku, motivo}; si otro error, throw error.
+  registrosApi.forEach(function (registro, indice) {
+    // TODO 5E: try/catch DENTRO; crearProducto, detectar duplicados, guardar válido.
+    try {
+      const producto = crearProducto(registro);
+      if (skusVistos.has(producto.sku)) {
+        throw new ErrorValidacion("sku", "SKU duplicado: " + producto.sku);
+      }
+      skusVistos.add(producto.sku);
+      validos.push(producto);
+    } catch (error) {
+      // TODO 5F: si ErrorValidacion, push {indice, sku, motivo}; si otro error, throw error.
+      if (error instanceof ErrorValidacion) {
+        let sku = "(sin sku)";
+        if (registro !== null && registro.sku !== undefined) {
+          sku = registro.sku;
+        }
+        rechazados.push({ indice: indice, sku: sku, motivo: error.message });
+      } else {
+        throw error;
+      }
+    }
+  });
   return { validos, rechazados };
 }
