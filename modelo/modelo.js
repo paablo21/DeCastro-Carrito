@@ -17,23 +17,29 @@ export class ErrorValidacion extends Error {
 }
 function exigirTexto(campo, valor, longitudMinima = 2) {
   // TODO 1A: si no es string o tiene pocos caracteres tras trim(), lanzar ErrorValidacion(campo, mensaje).
-  
-
+  if (typeof valor !== "string" || valor.trim().length < longitudMinima) {
+    throw new ErrorValidacion(campo, campo + " debe tener al menos " + longitudMinima + " caracteres");
+  }
 }
 function exigirNumeroNoNegativo(campo, valor) {
   // TODO 1B: typeof number, Number.isFinite(valor) y valor >= 0.
-    
+  if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) {
+    throw new ErrorValidacion(campo, campo + " debe ser un número mayor o igual que 0");
+  }
 }
 
 
 function exigirEnteroPositivo(campo, valor) {
   // TODO 1C: Number.isInteger(valor) y valor > 0.
-  
-
+  if (!Number.isInteger(valor) || valor <= 0) {
+    throw new ErrorValidacion(campo, campo + " debe ser un número entero mayor que 0");
+  }
 }
 function exigirEnteroNoNegativo(campo, valor) {
   // TODO 1D: Number.isInteger(valor) y valor >= 0.
-    
+  if (!Number.isInteger(valor) || valor < 0) {
+    throw new ErrorValidacion(campo, campo + " debe ser un número entero mayor o igual que 0");
+  }
 }
 
 
